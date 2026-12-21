@@ -9,6 +9,7 @@ float predict(float w1, float w2, float x1, float x2, float bias);
 float averageLoss(const vector<vector <int>>& examples, float w1, float w2, float bias);
 float updateWeight1(const vector<vector <int>>& examples, float w1, float w2, float bias, float learningRate);
 float updateWeight2(const vector<vector <int>>& examples, float w1, float w2, float bias, float learningRate);
+void updateParameters(float& w1, float& w2, float& bias, const vector<vector<int>>& examples, float learningRate);
 
 
 int main() {
@@ -22,13 +23,17 @@ int main() {
   cout << "Original weights: " << endl;
   cout << w1 << endl << w2 << endl;
 
-  // adjusts weights independently, 50 times
-  for (int i = 0; i < 50; i++) {
-    w1 = updateWeight1(examples, w1, w2, bias, learningRate);
-    w2 = updateWeight2(examples, w1, w2, bias, learningRate);
+  cout << "Original Average Loss: " << endl;
+  cout << averageLoss(examples, w1, w2, bias) << endl;
 
-    cout << "Updated weights: " << endl;
-    cout << w1 << endl << w2 << endl;
+  for (int i = 0; i < 50; i++) {
+    updateParameters(w1, w2, bias, examples, learningRate);
+    cout << "Average Loss " << i + 1 << ":" << endl;
+    cout << averageLoss(examples, w1, w2, bias) << endl;
+
+    cout << "Weight 1: " << w1 << endl;
+    cout << "Weight 2: " << w2 << endl;
+    cout << "Bias: " << bias << endl;
   }
 }
 
@@ -105,6 +110,29 @@ float updateWeight2(const vector<vector <int>>& examples, float w1, float w2, fl
   cout << "New weight: " << newWeight << endl;
 
   return newWeight;
+}
+
+
+
+void updateParameters(float& w1, float& w2, float& bias, const vector<vector<int>>& examples, float learningRate) {
+  vector<float> gradSums(3);
+  for (vector<int> info : examples) {
+    float prediction = predict(w1, w2, info[0], info[1], bias);
+
+    float gradInitial = 2 * (prediction - info[2]); 
+
+    gradSums[0] += gradInitial * info[0];
+    gradSums[1] += gradInitial * info[1];
+    gradSums[2] += gradInitial;
+  }
+
+  float w1Grad = gradSums[0] / examples.size();
+  float w2Grad = gradSums[1] / examples.size();
+  float biasGrad = gradSums[2] / examples.size();
+
+  w1 -= learningRate * w1Grad;
+  w2 -= learningRate * w2Grad;
+  bias -= learningRate * biasGrad;
 }
 
 // manually moving weights up and down to see their independent loss and pick the one with the lowest loss
