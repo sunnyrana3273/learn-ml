@@ -19,17 +19,18 @@ int main() {
   float learningRate = 0.01;
   // x1, x2, expected result
   const vector<vector <int>>& examples = {{2, 3, 5}, {4, 7, 11}, {1, 9, 10}, {8, 2, 10}};
+  const vector<vector <int>>& xorExamples = {{0,0,0}, {0,1,1}, {1,0,1}, {1,1,0}};
   
   cout << "Original weights: " << endl;
   cout << w1 << endl << w2 << endl;
 
   cout << "Original Average Loss: " << endl;
-  cout << averageLoss(examples, w1, w2, bias) << endl;
+  cout << averageLoss(xorExamples, w1, w2, bias) << endl;
 
-  for (int i = 0; i < 50; i++) {
-    updateParameters(w1, w2, bias, examples, learningRate);
+  for (int i = 0; i < 5000; i++) {
+    updateParameters(w1, w2, bias, xorExamples, learningRate);
     cout << "Average Loss " << i + 1 << ":" << endl;
-    cout << averageLoss(examples, w1, w2, bias) << endl;
+    cout << averageLoss(xorExamples, w1, w2, bias) << endl;
 
     cout << "Weight 1: " << w1 << endl;
     cout << "Weight 2: " << w2 << endl;
